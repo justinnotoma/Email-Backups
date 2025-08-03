@@ -1,6 +1,6 @@
 import { globby } from "globby";
 import inquirer from 'inquirer';
-
+import { fileUpdate, fileCheck } from "./fileManager.cjs"
 
 // Reading script
 // Intro
@@ -49,13 +49,22 @@ async function intro() {
 
         currentPath += answer.choice + '/'
         filePath = currentPath
-       
+
         await filePathSelection()
     }
 
-    await filePathSelection()
-    console.log('done \nFile path: ' + filePath)
-    
+    const newFilePath = await filePathSelection()
+
+    // Update the file path for the saved backups
+    fileUpdate(filePath)
+
 }
-intro()
+
+if (fileCheck() === false) intro()
+
+if (fileCheck() === true) console.log('running')
+
+
+// if (savedPath) console.log('running')
+// if (savedPath === false) intro()
 // Outro
