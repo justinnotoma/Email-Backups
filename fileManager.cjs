@@ -36,8 +36,34 @@ function fileUpdate(filePath) {
     }
 }
 
+async function folderReader() {
+    // get the file path
+    const getFilePath = () => new Promise((resolve, reject) => {
+        fs.readFile('path.txt', "utf8", (err, data) => {
+            if (err) return reject(err)
+            resolve(data)
+        })
+    })
+
+    const filePath = await getFilePath()
+    
+    const watcher = choridar.watch(filePath, {
+        ignoreInitial: true
+    })
+    
+    watcher.on('add', (path) => {
+        console.log(`new backup created: ${path}`)
+
+        // Get the actully file
+        const pathParts = path.split('\\')
+        const newFile = pathParts[pathParts.length - 1]
+        
+        // Create/send the email containing the backup
+    })
+}
 
 module.exports = {
     fileCheck,
-    fileUpdate
+    fileUpdate,
+    folderReader
 }

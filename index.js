@@ -1,6 +1,6 @@
 import { globby } from "globby";
 import inquirer from 'inquirer';
-import { fileUpdate, fileCheck } from "./fileManager.cjs"
+import { fileUpdate, fileCheck, folderReader } from "./fileManager.cjs"
 
 // Reading script
 // Intro
@@ -62,9 +62,5 @@ async function intro() {
 
 if (fileCheck() === false) intro()
 
-if (fileCheck() === true) console.log('running')
-
-
-// if (savedPath) console.log('running')
-// if (savedPath === false) intro()
 // Outro
+if (fileCheck() === true) await folderReader()
