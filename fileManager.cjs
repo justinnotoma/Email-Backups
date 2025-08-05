@@ -1,3 +1,4 @@
+require('dotenv').config()
 const fs = require('fs')
 const nodemailer = require('nodemailer')
 const choridar = require('chokidar')
@@ -59,6 +60,33 @@ async function folderReader() {
         const newFile = pathParts[pathParts.length - 1]
         
         // Create/send the email containing the backup
+        const transporter = nodemailer.createTransport({
+            service: "gmail",
+            auth: {
+                user: process.env.GMAIL_USERNAME,
+                pass: process.env.GMAIL_PASSWORD
+            }
+        })
+
+        const date = new Date
+        const todayDate = (date.getMonth() + 1) + '/' + date.getDate()
+
+        const messageInfo = {
+            from: process.env.GMAIL_USERNAME,
+            to: process.env.PERSONAL_GMAIL,
+            subject: `Backup ${todayDate}`,
+            attachments: {
+                path: path
+            }
+        }
+
+        transporter.sendMail(messageInfo, async (err, info) => {
+            if (err) throw err
+            else {
+                console.log('Backup sent: ' + info.response)
+                await watcher.close()
+            }
+        })
     })
 }
 

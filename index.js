@@ -2,9 +2,8 @@ import { globby } from "globby";
 import inquirer from 'inquirer';
 import { fileUpdate, fileCheck, folderReader } from "./fileManager.cjs"
 
-// Reading script
-// Intro
-async function intro() {
+
+async function fileChange() {
     console.log("Welcome to Emailbackup! \nplease select a file location")
 
     let filePath = ''
@@ -60,7 +59,59 @@ async function intro() {
 
 }
 
-if (fileCheck() === false) intro()
+async function intro() {
+    if (fileCheck() === false) {
+        await fileChange()
+        await folderReader()
+        return
+    } 
 
-// Outro
-if (fileCheck() === true) await folderReader()
+    
+    // Create the inquirer prompt
+    function askQuestion() {
+      return inquirer.prompt([
+        {
+          type: 'list',
+          name: 'fileChange',
+          message: 'Do you want to change the file path?',
+          choices: ['Yes', 'No']
+        }
+      ]);
+    }
+    
+    // Timeout to auto-select "No"
+    function autoSelectAnswerAfterTimeout(ms) {
+      return new Promise((resolve) => {
+        setTimeout(() => {
+          console.clear();
+          process.stdin.pause(); // stop waiting for input
+          resolve({ fileChange: 'No' }); // Simulate auto-answer
+        }, ms);
+      });
+    }
+    
+    (async () => {
+      try {
+        const result = await Promise.race([
+          askQuestion(),               // user input
+          autoSelectAnswerAfterTimeout(5000) // timeout fallback
+        ]);
+    
+        if (result.fileChange === "Yes") {
+            await fileChange()
+            await folderReader()
+            return
+        }
+
+        if (result.fileChange === "No") {
+            await folderReader()
+            return
+        }
+      } catch (err) {
+        console.error('Something went wrong:', err);
+      }
+    })();
+}
+
+
+await intro()
