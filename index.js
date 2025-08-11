@@ -68,25 +68,32 @@ async function intro() {
 
     
     // Create the inquirer prompt
-    function askQuestion() {
-      return inquirer.prompt([
-        {
-          type: 'list',
-          name: 'fileChange',
-          message: 'Do you want to change the file path?',
-          choices: ['Yes', 'No']
-        }
-      ]);
-    }
+    const askQuestion = () => new Promise(async (resolve, reject) => {
+        const result = inquirer.prompt([
+            {
+              type: 'list',
+              name: 'fileChange',
+              message: 'Do you want to change the file path?',
+              choices: ['Yes', 'No']
+            }
+        ]);
+
+        resolve(await result)
+    })
     
     // Timeout to auto-select "No"
+    let runLoop;
     function autoSelectAnswerAfterTimeout(ms) {
       return new Promise((resolve) => {
-        setTimeout(() => {
-          console.clear();
-          process.stdin.pause(); // stop waiting for input
-          resolve({ fileChange: 'No' }); // Simulate auto-answer
-        }, ms);
+        let counter = 1
+        runLoop = setInterval(() => {
+            if (counter > 5) {
+                console.clear();
+                process.stdin.pause(); // stop waiting for input
+                resolve({ fileChange: 'No' }); // Simulate auto-answer      
+            }
+            counter++
+        }, 1000);
       });
     }
     
@@ -96,6 +103,8 @@ async function intro() {
           askQuestion(),               // user input
           autoSelectAnswerAfterTimeout(5000) // timeout fallback
         ]);
+
+        clearInterval(runLoop)
     
         if (result.fileChange === "Yes") {
             await fileChange()
