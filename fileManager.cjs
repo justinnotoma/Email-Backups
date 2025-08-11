@@ -52,12 +52,26 @@ async function folderReader() {
         ignoreInitial: true
     })
     
-    watcher.on('add', (path) => {
+    watcher.on('add', async (path) => {
         console.log(`new backup created: ${path}`)
+        
+        const runLoop = () => new Promise((resolve, reject) => {
+            // Delay until file is fully created
+            const loop = setInterval(() => {
+                const stats = fs.statSync(path)
+                if (stats.size > 0) clearInterval(loop)
+            }, 500);
+
+            resolve()
+        })
+
+
+        await runLoop()
 
         // Get the actully file
         const pathParts = path.split('\\')
         const newFile = pathParts[pathParts.length - 1]
+        
         
         // Create/send the email containing the backup
         const transporter = nodemailer.createTransport({
@@ -75,9 +89,12 @@ async function folderReader() {
             from: process.env.GMAIL_USERNAME,
             to: process.env.PERSONAL_GMAIL,
             subject: `Backup ${todayDate}`,
-            attachments: {
-                path: path
-            }
+            attachments: [
+                { 
+                    filename: newFile,
+                    path: path 
+                }
+            ]
         }
 
         transporter.sendMail(messageInfo, async (err, info) => {
