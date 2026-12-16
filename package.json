@@ -1,11 +1,24 @@
 {
-  "dependencies": {
-    "chokidar": "^6.0.1",
-    "dotenv": "^18.0.10",
-    "inquirer": "^14.3.2",
-    "inquirer-file-selector": "^2.0.0",
-    "node-notifier": "^10.0.1",
-    "nodemailer": "^10.6.7",
-    "picocolors": "^1.1.1"
-  }
+    "name": "email_backup",
+    "version": "1.0.0",
+    "description": "",
+    "main": "index.js",
+    "type": "module",
+    "scripts": {
+        "test": "echo \"Error: no test specified\" && exit 1",
+        "dev-settings": "nodemon config.js",
+        "start": "node index.js"
+    },
+    "dependencies": {
+        "chokidar": "^6.0.1",
+        "dotenv": "^18.0.10",
+        "inquirer": "^14.3.2",
+        "inquirer-file-selector": "^2.0.0",
+        "node-notifier": "^10.0.1",
+        "nodemailer": "^10.6.7",
+        "picocolors": "^1.1.1"
+    },
+    "devDependencies": {
+        "nodemon": "^3.1.14"
+    }
 }
